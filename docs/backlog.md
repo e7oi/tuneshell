@@ -82,7 +82,7 @@ Pas engagé : D10 (Android d'abord).
 
 **À valider (PO).**
 1. ~~Limite de complexité : 10 par fonction ?~~ Oui, 10 (propriétaire, 2026-12-08).
-2. Périmètre : `lib/domain/` seul pour la couverture, `lib/domain/` et notifiers de `lib/features/` pour la complexité ?
+2. ~~Périmètre ?~~ Oui : `lib/domain/` seul pour la couverture, `lib/domain/` et notifiers de `lib/features/` pour la complexité (propriétaire, 2026-12-08).
 
 **Critères d'acceptation.**
 ```gherkin
