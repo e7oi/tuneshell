@@ -1,5 +1,5 @@
 # Backlog — TuneShell
-Préfixe : MPL · Prochaine clé : MPL-083 · Dernière MAJ : 2026-11-14
+Préfixe : MPL · Prochaine clé : MPL-084 · Dernière MAJ : 2026-12-08
 
 > Importé le 2026-10-14 depuis `docs/sprints/sprint-2/SPRINT-2-START.md` v5 (§3 snapshot du backlog, §4 registre des décisions), copie fidèle du tableau, des détails de MPL-029 et du registre : aucun libellé reformulé, seuls les icônes de type et de priorité sont remplacées par du texte. Le snapshot de sprint reste figé ; ce fichier est désormais la référence vivante, écrite par Claude Code, relue et validée par le propriétaire. Format : `backlog-methodology.md` §13 (dépôt AI-tools). MPL-032 est absent du snapshot : sa clé reste réservée.
 > Statuts : À faire → En cours → À tester → Terminé (+ Bloqué). Un ticket n'est « Terminé » que sur l'ordre « validé » du propriétaire, après un test réel en build release sur le Pixel (D14), et après le merge de sa PR.
@@ -53,6 +53,7 @@ Idées sans fiche ni `/cadrer` : à cadrer le moment venu, sans ordre.
 | MPL-068 | Récit | P2 | Liste noire : exclure des morceaux de la bibliothèque et de la lecture ; à cadrer | À faire | MPL-001 | — |
 | MPL-069 | Récit | P2 | Paroles synchronisées mot à mot, voix d'accompagnement sous la ligne qu'elles suivent ; à cadrer : tags intégrés seulement, ou en ligne (D15, D20, D26) | À faire | MPL-004 | D20 |
 | MPL-071 | Récit | P2 | Thème « Flou » : la pochette en fond, floutée et en mouvement lent, sous le lecteur ; à cadrer avec le design (couleurs, performances, accessibilité du contraste) | À faire | MPL-001 | — |
+| MPL-083 | Récit | P2 | Visualiseur audio dans le lecteur : spectre de fréquences, forme d'onde, détection des temps forts (beats) ; idée du propriétaire du 2026-12-08, à cadrer (accès aux échantillons audio derrière `media_kit`/libmpv ou forme d'onde précalculée, coût batterie, mouvement réduit BR-007, lien avec MPL-071) | À faire | MPL-001 | — |
 
 ## Parqué, hors périmètre
 Pas engagé : D10 (Android d'abord).
