@@ -18,7 +18,7 @@ La CI code (ADR-003) vérifie le format, la localisation, le code Drift, l'analy
 
 ## Décision proposée
 
-- **B. Limite de complexité** à la place du C.R.A.P. (choix du propriétaire du 2026-12-08), valeur proposée **10** par fonction, sur `lib/domain/` et les notifiers de `lib/features/`. Outil : **B1** si compatible avec la version d'`analyzer` épinglée, sinon **B2**.
+- **B. Limite de complexité** à la place du C.R.A.P. (choix du propriétaire du 2026-12-08), valeur **10** par fonction (validée par le propriétaire le 2026-12-08), sur `lib/domain/` et les notifiers de `lib/features/`. Outil : **B1** si compatible avec la version d'`analyzer` épinglée, sinon **B2**.
 - **Couverture** : seuil sur `lib/domain/` (lignes), mesuré d'abord puis fixé au niveau atteint arrondi à l'inférieur, monté ensuite (méthode §5). Le reste de `lib/` n'a pas de seuil.
 - **Commande unique** `tool/verify.sh` : format, analyse (`flutter analyze`, `dart analyze`), tests avec couverture, seuil de couverture, limite de complexité. La CI (`code-checks`) l'appelle au lieu de répéter les étapes ; les étapes de génération (l10n, Drift) restent dans la CI.
 - Fonctions au-dessus de la limite au départ : listées nommément dans la configuration avec ce ticket comme justification, puis découpées au fil des tickets qui les touchent. Jamais de relèvement sans décision écrite.

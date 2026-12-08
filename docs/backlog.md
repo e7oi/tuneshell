@@ -71,7 +71,7 @@ Pas engagé : D10 (Android d'abord).
 **Recommandation.** Mesurer d'abord, fixer les seuils au niveau atteint, monter ensuite. Une seule commande, appelée par Claude avant chaque livraison et par la CI. Détail et options : ADR-027.
 
 **Inclus.**
-- `tool/verify.sh` : format, `flutter analyze --fatal-infos`, `dart analyze --fatal-infos`, `flutter test --coverage`, seuil de couverture de `lib/domain/`, limite de complexité (10 proposé) sur `lib/domain/` et les notifiers de `lib/features/`.
+- `tool/verify.sh` : format, `flutter analyze --fatal-infos`, `dart analyze --fatal-infos`, `flutter test --coverage`, seuil de couverture de `lib/domain/`, limite de complexité de 10 sur `lib/domain/` et les notifiers de `lib/features/`.
 - Script de seuil de couverture et, selon l'outil retenu, de complexité dans `tool/`, avec leurs propres tests.
 - `code-ci.yml` appelle `tool/verify.sh` ; `CLAUDE.md` (Outillage, Définition de « terminé ») et `HOWTO.md` mis à jour.
 - Mesure initiale (couverture, fonctions au-dessus de la limite) citée dans le bloc Livraison.
@@ -81,7 +81,7 @@ Pas engagé : D10 (Android d'abord).
 **Fiches liées.** ADR-027 (`Brouillon`). Aucune BR ni FR : pas de comportement visible.
 
 **À valider (PO).**
-1. Limite de complexité : 10 par fonction ?
+1. ~~Limite de complexité : 10 par fonction ?~~ Oui, 10 (propriétaire, 2026-12-08).
 2. Périmètre : `lib/domain/` seul pour la couverture, `lib/domain/` et notifiers de `lib/features/` pour la complexité ?
 
 **Critères d'acceptation.**
