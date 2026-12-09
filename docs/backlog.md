@@ -106,12 +106,12 @@ Fonctionnalité: Barrière qualité
 ```
 
 #### Livraison — 2026-12-09
-Statut : ⚠️ partiel (passage dans la CI GitHub à confirmer sur la PR)
+Statut : ✅ fait
 Résumé : `tool/verify.sh`, commande unique appelée par `code-ci` : format, analyse, tests avec couverture, seuil de 94 % des lignes de `lib/domain/`, complexité cyclomatique au plus 10 par fonction de logique (`dart_code_linter` + `tool/quality/check_complexity.dart`). Mesure initiale : couverture de `lib/domain/` 94,5 % (1 147/1 213 lignes) ; 15 fonctions de logique au-dessus de 10, listées dans `tool/quality/complexity_exceptions.txt` (liste qui ne peut que diminuer).
 Fiches touchées : ADR-027 (Active, as-built ajouté) ; `CLAUDE.md` (Outillage, Définition de « terminé ») et `HOWTO.md` §9 mis à jour.
-Vérification : `tool/verify.sh` → vert : format sans changement, `flutter analyze` et `dart analyze` sans problème, 1 176 tests passés, couverture 94,5 % ≥ 94 %, aucune fonction de logique au-dessus de 10 hors exceptions. Scénarios : 1 et 2 couverts par `test/tool/` (16 tests, écrits avant le code), 3 vérifié en local, CI à confirmer.
+Vérification : `tool/verify.sh` → vert : format sans changement, `flutter analyze` et `dart analyze` sans problème, 1 176 tests passés, couverture 94,5 % ≥ 94 %, aucune fonction de logique au-dessus de 10 hors exceptions. Scénarios : 1 et 2 couverts par `test/tool/` (16 tests, écrits avant le code), 3 vérifié en local et dans la CI de la PR #44 (`code-checks` vert en 6 min, limite de 20).
 Test appareil (Pixel, release) : non concerné (aucun code de l'application modifié).
-Revue QA : ⚠️ → corrigé (sous-agent) : backlog et Livraison ajoutés ; nombre de paquets transitifs corrigé (6) ; message de couverture arrondi vers le bas (93,96 % n'affiche plus « 94.0 % », test ajouté) ; fichier généré supprimé au début de `verify.sh`. Non vérifié : comportement du trap sur SIGINT/SIGTERM ; durée dans la CI par rapport à `timeout-minutes: 20`.
+Revue QA : ⚠️ → corrigé (sous-agent) : backlog et Livraison ajoutés ; nombre de paquets transitifs corrigé (6) ; message de couverture arrondi vers le bas (93,96 % n'affiche plus « 94.0 % », test ajouté) ; fichier généré supprimé au début de `verify.sh`. Non vérifié : comportement du trap sur SIGINT/SIGTERM.
 Description de PR : titre `ci(ci): add a verify command with coverage and complexity gate (MPL-084)`. What: single `tool/verify.sh`, 94 % line threshold on `lib/domain/`, cyclomatic limit of 10 on logic functions, CI calls it. Why: AI-tools audit, gap 1; checks a tool can run must not rely on the model's memory. Tested: `tool/verify.sh` green locally, 16 unit tests of the gate scripts. Limits: `dart_code_linter` pings pub.dev for updates on each run; the thin `check_*.dart` entry points have no test (debt); a features file that starts importing `material.dart` leaves the complexity scope silently.
 Décisions prises en route : outil `dart_code_linter` (option B1, compatible) ; `operator ==` et `copyWith` non comptés ; fichier « de logique » de `lib/features/` = sans import de widgets Flutter ; seuil de couverture fixé à 94 % (mesure arrondie vers le bas).
 À valider (PO) : aucun.
