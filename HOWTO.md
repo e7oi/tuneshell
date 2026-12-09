@@ -180,14 +180,12 @@ Consigner les résultats (OK / KO / non testé, voir §6) et signaler les échec
 
 - **Branches de travail :** push libre ; un correctif = un commit annulable.
 - **`main` :** protégée, uniquement par pull request avec contrôles au vert (D17). Jamais de push direct.
-- **Contrôles requis** *(mise en place progressive : CI documentaire MPL-024 **en place** — workflow `docs-ci`, jobs `markdown-lint`, `links`, `secrets`, `repo-checks`, voir `.github/workflows/docs-ci.yml` ; ruleset `protect-main` actif depuis le 08/10/2026 : PR obligatoire, contrôles `markdown-lint`, `links`, `secrets`, `repo-checks`, push forcé et suppression bloqués ; CI code minimale en place depuis MPL-017 — workflow `code-ci`, job `code-checks` (format, traductions à jour, analyse, tests), contrôle requis de `protect-main` ; MPL-026 la complète)* :
-  1. `dart format --set-exit-if-changed .`
-  2. `flutter analyze` sans avertissement
-  3. `flutter test`
-  4. Détection de secrets (`gitleaks`)
-  5. Vulnérabilités et licences des dépendances
-  6. Liste blanche des permissions du manifest de la build release
-  7. Documentation à jour
+- **Contrôles requis** *(mise en place progressive : CI documentaire MPL-024 **en place** — workflow `docs-ci`, jobs `markdown-lint`, `links`, `secrets`, `repo-checks`, voir `.github/workflows/docs-ci.yml` ; ruleset `protect-main` actif depuis le 08/10/2026 : PR obligatoire, contrôles `markdown-lint`, `links`, `secrets`, `repo-checks`, push forcé et suppression bloqués ; CI code minimale en place depuis MPL-017 — workflow `code-ci`, job `code-checks` (traductions et code Drift à jour, puis `tool/verify.sh` depuis MPL-084), contrôle requis de `protect-main` ; MPL-026 la complète)* :
+  1. `tool/verify.sh` : format, analyse (`flutter analyze` et `dart analyze`), `flutter test --coverage`, couverture de `lib/domain/` d'au moins 94 %, complexité cyclomatique au plus 10 par fonction de logique (ADR-027). À lancer en local avant de pousser ; compter environ 3 minutes.
+  2. Détection de secrets (`gitleaks`)
+  3. Vulnérabilités et licences des dépendances
+  4. Liste blanche des permissions du manifest de la build release
+  5. Documentation à jour
 - **Tests fonctionnels :** sur appareil réel, en build release (§6), avant la fermeture d'un item.
 - **Snapshots de sprint :** dans `docs/sprints/`.
 - **Méthodologies :** dans le dépôt privé `ai-tools`, hors de ce dépôt.

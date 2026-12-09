@@ -103,6 +103,7 @@ Règles de dépendance (vérifiées par `test/architecture/`, voir Outillage) :
 
 Les commandes ci-dessous existent une fois MPL-017 livré ; ne pas les supposer avant.
 
+- Vérification : `tool/verify.sh` (MPL-084, ADR-027), la commande unique lancée avant chaque livraison et par la CI : format, analyse, tests avec couverture, seuil de couverture de `lib/domain/` (94 %), complexité cyclomatique au plus 10 par fonction de logique (`lib/domain/` et fichiers de `lib/features/` sans widget). Une fonction au-dessus se découpe ; `tool/quality/complexity_exceptions.txt` ne fait que diminuer, et toute ligne ajoutée exige une décision écrite.
 - Format : `dart format --set-exit-if-changed .`
 - Analyse : `flutter analyze --fatal-infos` puis `dart analyze --fatal-infos`, avec `very_good_analysis`, `strict-casts`, `strict-inference`, `strict-raw-types` et le plugin d'analyse `riverpod_lint`. `flutter analyze` n'exécute pas les plugins d'analyse : seul `dart analyze` lance `riverpod_lint`.
 - Tests : `flutter test` (inclut `test/architecture/`). Tests sur appareil avec `flutter drive --profile --driver=test_driver/integration_test.dart --target=integration_test/<fichier>_test.dart` : `flutter drive` refuse la release, et le profile est compilé en natif (AOT) comme elle ; `flutter test integration_test` ne compile qu'en debug. Le test réel de l'application reste en build release (D14). Procédure : `HOWTO.md` §10.
@@ -151,7 +152,7 @@ Tout ticket non trivial commence par `/cadrer` (`.claude/commands/cadrer.md`), e
 
 1. Besoin compris (fiches `Active` lues).
 2. Implémenté, test d'abord pour `domain/` et la logique d'état.
-3. Vérification au vert et scénarios Gherkin du ticket au vert ; citer la commande et le résultat. Avant MPL-017 : `.github/scripts/check-repo.sh`. Ensuite : `dart format --set-exit-if-changed . && flutter analyze --fatal-infos && dart analyze --fatal-infos && flutter test`. Ce qui ne se vérifie que sur appareil reste « non testé » jusqu'à la confirmation du propriétaire (D14).
+3. Vérification au vert et scénarios Gherkin du ticket au vert ; citer la commande et le résultat. Avant MPL-017 : `.github/scripts/check-repo.sh`. Ensuite : `tool/verify.sh` (depuis MPL-084 ; avant : `dart format --set-exit-if-changed . && flutter analyze --fatal-infos && dart analyze --fatal-infos && flutter test`). Ce qui ne se vérifie que sur appareil reste « non testé » jusqu'à la confirmation du propriétaire (D14).
 4. Documentation as-built des fiches touchées mise à jour dans le même commit.
 5. Revue QA ✅ (ci-dessous), ou non requise.
 

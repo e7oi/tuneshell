@@ -1,0 +1,19 @@
+# Functions above the complexity limit when the gate was set up (MPL-084,
+# ADR-027, measured on 2026-12-09). Split them when a ticket touches them,
+# then remove the line: the gate fails on a line that is no longer needed.
+# Never add a line without a written decision in docs/backlog.md.
+lib/domain/playback/services/session_keeper.dart SessionKeeper._onState
+lib/domain/playback/services/player_controller.dart PlayerController._loadFrom
+lib/domain/library/services/rediscovery.dart Rediscovery.pick
+lib/domain/playback/services/play_counter.dart PlayCounter._onState
+lib/domain/playback/services/library_media_tree.dart LibraryMediaTree._currentTarget
+lib/domain/playback/services/player_controller.dart PlayerController.removeAt
+lib/domain/playback/services/interruption_policy.dart InterruptionPolicy._onState
+lib/features/browse/library_groups.dart _mergedKeys
+lib/features/browse/library_groups.dart _album
+lib/features/browse/album_key_text.dart _isSpace
+lib/features/browse/album_key_text.dart _ignored
+lib/features/library/library_controller.dart LibraryController.onResumed
+lib/features/home/home_providers.dart HomeDraw.build
+lib/features/home/home_providers.dart HomeDraw._refit
+lib/features/home/home_providers.dart HomeDraw._draw

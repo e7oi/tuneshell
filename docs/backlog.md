@@ -1,5 +1,5 @@
 # Backlog — TuneShell
-Préfixe : MPL · Prochaine clé : MPL-083 · Dernière MAJ : 2026-11-14
+Préfixe : MPL · Prochaine clé : MPL-085 · Dernière MAJ : 2026-12-09
 
 > Importé le 2026-10-14 depuis `docs/sprints/sprint-2/SPRINT-2-START.md` v5 (§3 snapshot du backlog, §4 registre des décisions), copie fidèle du tableau, des détails de MPL-029 et du registre : aucun libellé reformulé, seuls les icônes de type et de priorité sont remplacées par du texte. Le snapshot de sprint reste figé ; ce fichier est désormais la référence vivante, écrite par Claude Code, relue et validée par le propriétaire. Format : `backlog-methodology.md` §13 (dépôt AI-tools). MPL-032 est absent du snapshot : sa clé reste réservée.
 > Statuts : À faire → En cours → À tester → Terminé (+ Bloqué). Un ticket n'est « Terminé » que sur l'ordre « validé » du propriétaire, après un test réel en build release sur le Pixel (D14), et après le merge de sa PR.
@@ -22,6 +22,7 @@ Ordre de travail proposé (réorganisation du 2026-11-01) : épiques, puis les t
 | MPL-038 | Récit | P1 | Réassociation d'un nouveau disque dont les chemins relatifs correspondent à ceux d'un disque absent (D23) et retrait d'un disque externe de la bibliothèque (demande du propriétaire du 2026-10-15 ; sort des playlists, favoris et statistiques du disque à trancher au cadrage). Repris de MPL-018 le 2026-10-15 | À faire | MPL-072 | — |
 | MPL-046 | Récit | P1 | Design lot 3 — Disques amovibles : écran 4 refait (4a–4e), repère de source modifiable, détection du branchement en direct, parcours dans un service au premier plan avec notification et « Arrêter » ; recoupe MPL-035 et MPL-038. À cadrer après MPL-016 | À faire | MPL-072 | MPL-045 |
 | MPL-020 | Épique | P0 | Épique « Qualité, CI et documentation » | En cours | — | — |
+| MPL-084 | Tâche technique | P1 | Barrière qualité : commande unique `tool/verify.sh`, seuil de couverture sur le domaine, limite de complexité par fonction (audit AI-tools du 2026-12-08, écart 1) ; ADR-027 Active (validée le 2026-12-08) | À tester | MPL-020 | — |
 | MPL-026 | Tâche technique | P1 | CI code Flutter : format, analyse, tests, vulnérabilités, licences, **liste blanche des permissions** du manifest, vérification de l'empreinte de libmpv 🔗 | À faire | MPL-020 | — |
 | MPL-027 | Tâche technique | P1 | Tests fonctionnels `integration_test` + procédure appareil réel 🔗 | À faire | MPL-020 | — |
 | MPL-028 | Tâche technique | P1 | Fraîcheur des docs (en-têtes, modèle de PR, étape `/endSprint`) | À faire | MPL-020 | — |
@@ -53,6 +54,7 @@ Idées sans fiche ni `/cadrer` : à cadrer le moment venu, sans ordre.
 | MPL-068 | Récit | P2 | Liste noire : exclure des morceaux de la bibliothèque et de la lecture ; à cadrer | À faire | MPL-001 | — |
 | MPL-069 | Récit | P2 | Paroles synchronisées mot à mot, voix d'accompagnement sous la ligne qu'elles suivent ; à cadrer : tags intégrés seulement, ou en ligne (D15, D20, D26) | À faire | MPL-004 | D20 |
 | MPL-071 | Récit | P2 | Thème « Flou » : la pochette en fond, floutée et en mouvement lent, sous le lecteur ; à cadrer avec le design (couleurs, performances, accessibilité du contraste) | À faire | MPL-001 | — |
+| MPL-083 | Récit | P2 | Visualiseur audio dans le lecteur : spectre de fréquences, forme d'onde, détection des temps forts (beats) ; idée du propriétaire du 2026-12-08, à cadrer (accès aux échantillons audio derrière `media_kit`/libmpv ou forme d'onde précalculée, coût batterie, mouvement réduit BR-007, lien avec MPL-071) | À faire | MPL-001 | — |
 
 ## Parqué, hors périmètre
 Pas engagé : D10 (Android d'abord).
@@ -63,6 +65,57 @@ Pas engagé : D10 (Android d'abord).
 | MPL-030 | Récit | P2 | Support Linux (desktop) — nice to have, non engagé 🔗 | Bloqué | — | D2 |
 
 ## Détails
+### MPL-084
+**Description.** Audit de conformité à AI-tools du 2026-12-08, écart 1 : la CI ne vérifie ni la couverture ni la complexité, et il n'y a pas de commande unique de vérification. Le propriétaire a choisi le 2026-12-08 une limite de complexité par fonction plutôt que le score C.R.A.P. (pas d'outil natif en Dart).
+
+**Recommandation.** Mesurer d'abord, fixer les seuils au niveau atteint, monter ensuite. Une seule commande, appelée par Claude avant chaque livraison et par la CI. Détail et options : ADR-027.
+
+**Inclus.**
+- `tool/verify.sh` : format, `flutter analyze --fatal-infos`, `dart analyze --fatal-infos`, `flutter test --coverage`, seuil de couverture de `lib/domain/`, limite de complexité de 10 sur `lib/domain/` et les notifiers de `lib/features/`.
+- Script de seuil de couverture et, selon l'outil retenu, de complexité dans `tool/`, avec leurs propres tests.
+- `code-ci.yml` appelle `tool/verify.sh` ; `CLAUDE.md` (Outillage, Définition de « terminé ») et `HOWTO.md` mis à jour.
+- Mesure initiale (couverture, fonctions au-dessus de la limite) citée dans le bloc Livraison.
+
+**Exclusions.** Mutation testing (ticket à part), script de traçabilité, contrôles de MPL-026 (vulnérabilités, licences, permissions, libmpv), seuil de couverture hors `lib/domain/`, découpage des fonctions trop complexes existantes.
+
+**Fiches liées.** ADR-027 (`Active`, validée par le propriétaire le 2026-12-08 : limite 10 et périmètre confirmés en discussion, puis « Valider et implémenter »). Aucune BR ni FR : pas de comportement visible.
+
+**À valider (PO).**
+1. ~~Limite de complexité : 10 par fonction ?~~ Oui, 10 (propriétaire, 2026-12-08).
+2. ~~Périmètre ?~~ Oui : `lib/domain/` seul pour la couverture, `lib/domain/` et notifiers de `lib/features/` pour la complexité (propriétaire, 2026-12-08).
+
+**Critères d'acceptation.**
+```gherkin
+# language: fr
+Fonctionnalité: Barrière qualité
+
+  Scénario: Couverture du domaine sous le seuil
+    Soit une modification qui fait passer la couverture de lib/domain/ sous le seuil
+    Quand tool/verify.sh est lancé
+    Alors la commande échoue en citant la couverture mesurée et le seuil
+
+  Scénario: Fonction trop complexe
+    Soit une fonction de lib/domain/ dont la complexité dépasse la limite et qui n'est pas listée comme exception
+    Quand tool/verify.sh est lancé
+    Alors la commande échoue en citant le fichier, la fonction et sa complexité
+
+  Scénario: Dépôt conforme
+    Soit main à jour
+    Quand tool/verify.sh est lancé en local puis dans la CI
+    Alors la commande réussit dans les deux cas
+```
+
+#### Livraison — 2026-12-09
+Statut : ✅ fait
+Résumé : `tool/verify.sh`, commande unique appelée par `code-ci` : format, analyse, tests avec couverture, seuil de 94 % des lignes de `lib/domain/`, complexité cyclomatique au plus 10 par fonction de logique (`dart_code_linter` + `tool/quality/check_complexity.dart`). Mesure initiale : couverture de `lib/domain/` 94,5 % (1 147/1 213 lignes) ; 15 fonctions de logique au-dessus de 10, listées dans `tool/quality/complexity_exceptions.txt` (liste qui ne peut que diminuer).
+Fiches touchées : ADR-027 (Active, as-built ajouté) ; `CLAUDE.md` (Outillage, Définition de « terminé ») et `HOWTO.md` §9 mis à jour.
+Vérification : `tool/verify.sh` → vert : format sans changement, `flutter analyze` et `dart analyze` sans problème, 1 176 tests passés, couverture 94,5 % ≥ 94 %, aucune fonction de logique au-dessus de 10 hors exceptions. Scénarios : 1 et 2 couverts par `test/tool/` (16 tests, écrits avant le code), 3 vérifié en local et dans la CI de la PR #44 (`code-checks` vert en 6 min, limite de 20).
+Test appareil (Pixel, release) : non concerné (aucun code de l'application modifié).
+Revue QA : ⚠️ → corrigé (sous-agent) : backlog et Livraison ajoutés ; nombre de paquets transitifs corrigé (6) ; message de couverture arrondi vers le bas (93,96 % n'affiche plus « 94.0 % », test ajouté) ; fichier généré supprimé au début de `verify.sh`. Non vérifié : comportement du trap sur SIGINT/SIGTERM.
+Description de PR : titre `ci(ci): add a verify command with coverage and complexity gate (MPL-084)`. What: single `tool/verify.sh`, 94 % line threshold on `lib/domain/`, cyclomatic limit of 10 on logic functions, CI calls it. Why: AI-tools audit, gap 1; checks a tool can run must not rely on the model's memory. Tested: `tool/verify.sh` green locally, 16 unit tests of the gate scripts. Limits: `dart_code_linter` pings pub.dev for updates on each run; the thin `check_*.dart` entry points have no test (debt); a features file that starts importing `material.dart` leaves the complexity scope silently.
+Décisions prises en route : outil `dart_code_linter` (option B1, compatible) ; `operator ==` et `copyWith` non comptés ; fichier « de logique » de `lib/features/` = sans import de widgets Flutter ; seuil de couverture fixé à 94 % (mesure arrondie vers le bas).
+À valider (PO) : aucun.
+
 ### MPL-061
 **Description.** Depuis Albums, Artistes ou Réglages, le geste Retour du système ramenait à l'écran de bienvenue (bouton « Commencer ») au lieu de la liste des pistes (FR-009, exigence 7). Cause : l'onglet Pistes reste construit sous les autres et son `PopScope` est prévenu de chaque Retour par la route ; il appelait `backToWelcome()` sans vérifier qu'il en était la raison ni que l'onglet était visible. Correctif : `backToWelcome()` seulement pour l'explication de l'accès ; l'onglet Pistes n'agit sur le Retour (explication, recherche ouverte) que lorsqu'il est visible, ce que `HomeShell` lui dit en coupant les `TickerMode` des onglets cachés (ce qui arrête aussi leurs animations). La recherche reste surveillée même cachée, sinon elle serait oubliée.
 

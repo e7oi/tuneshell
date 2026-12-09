@@ -27,6 +27,7 @@ dependencies:
 
 dev_dependencies:
   build_runner: ^2.16.2
+  dart_code_linter: ^4.4.5
   drift_dev: ^2.35.1
   flutter_test:
     sdk: flutter
