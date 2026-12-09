@@ -32,11 +32,11 @@ La CI code (ADR-003) vérifie le format, la localisation, le code Drift, l'analy
 
 MPL-084, 2026-12-09.
 
-- `tool/verify.sh` : `dart format`, `flutter analyze --fatal-infos`, `dart analyze --fatal-infos`, `flutter test --coverage`, `tool/quality/check_coverage.dart` (seuil **94 %** des lignes de `lib/domain/`, mesuré à 94,6 %), `dart_code_linter:metrics` puis `tool/quality/check_complexity.dart` (limite **10**). Environ 3 minutes en local. La CI (`code-checks`) garde la vérification des traductions et du code Drift, puis appelle `tool/verify.sh`.
-- Outil **B1** : `dart_code_linter` 4.4.5 (licence MIT) en dépendance de développement, compatible avec l'`analyzer` 14.5.0 épinglé ; 7 paquets transitifs ajoutés.
+- `tool/verify.sh` : `dart format`, `flutter analyze --fatal-infos`, `dart analyze --fatal-infos`, `flutter test --coverage`, `tool/quality/check_coverage.dart` (seuil **94 %** des lignes de `lib/domain/`, mesuré à 94,5 %), `dart_code_linter:metrics` puis `tool/quality/check_complexity.dart` (limite **10**). Environ 3 minutes en local. La CI (`code-checks`) garde la vérification des traductions et du code Drift, puis appelle `tool/verify.sh`.
+- Outil **B1** : `dart_code_linter` 4.4.5 (licence MIT) en dépendance de développement, compatible avec l'`analyzer` 14.5.0 épinglé ; 6 paquets transitifs ajoutés (`ansicolor`, `csslib`, `html`, `petitparser`, `pub_updater`, `xml`). `pub_updater` interroge pub.dev à chaque analyse pour signaler une mise à jour ; une erreur réseau est ignorée, et la release n'est pas concernée (D15, D26).
 - Fichier « de logique » sous `lib/features/` : un fichier qui n'importe ni `package:flutter/material.dart`, ni `widgets.dart`, ni `cupertino.dart` (notifiers, modèles, regroupements). La règle se maintient seule quand un fichier est ajouté.
 - `operator ==` et `copyWith` ne sont pas comptés : un `&&` ou un `??` par champ mesure la taille de la classe, pas des décisions.
 - Exceptions : 15 fonctions au-dessus de 10 à la mise en place, listées dans `tool/quality/complexity_exceptions.txt`. La commande échoue aussi sur une ligne devenue inutile (fonction découpée ou supprimée) : la liste ne fait que diminuer.
 - Un fichier de `lib/domain/` qu'aucun test n'importe compterait comme absent du rapport plutôt que non couvert : `tool/verify.sh` génère avant les tests `test/coverage_helper_test.dart` (non versionné, supprimé après) qui importe tous les fichiers du domaine.
-- Les scripts de seuil sont des fonctions pures testées dans `test/tool/` (15 tests).
+- Les scripts de seuil sont des fonctions pures testées dans `test/tool/` (16 tests).
 

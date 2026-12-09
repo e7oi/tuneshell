@@ -79,7 +79,11 @@ CoverageResult checkCoverage(
     percent: percent,
     passed: passed,
     message:
-        '$folder: line coverage ${percent.toStringAsFixed(1)} % '
+        '$folder: line coverage ${_floor1(percent)} % '
         '($hit/$found) $verdict the threshold of $threshold %',
   );
 }
+
+// Rounded down so that a failing coverage never prints as the threshold.
+String _floor1(double percent) =>
+    ((percent * 10).floor() / 10).toStringAsFixed(1);

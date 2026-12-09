@@ -58,6 +58,16 @@ end_of_record
       expect(result.message, contains('76 %'));
     });
 
+    test('never rounds a coverage below the threshold up to it', () {
+      final result = checkCoverage(
+        {'lib/domain/a.dart': (found: 10000, hit: 9396)},
+        'lib/domain/',
+        94,
+      );
+      expect(result.passed, isFalse);
+      expect(result.message, contains('93.9 %'));
+    });
+
     test('ignores files outside the folder', () {
       final result = checkCoverage(parseLcov(lcov), 'lib/data/', 0);
       expect(result.found, 1);

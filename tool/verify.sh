@@ -15,6 +15,8 @@ work="$(mktemp -d)"
 # dart_code_linter leaves an existing --json-path file empty: use a new path.
 metrics="$work/metrics.json"
 trap 'rm -rf "$helper" "$work"' EXIT
+# A helper left by a killed run would be formatted and analyzed below.
+rm -f "$helper"
 
 step() { printf '\n== %s\n' "$1"; }
 
