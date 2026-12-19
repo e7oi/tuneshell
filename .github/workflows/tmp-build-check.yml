@@ -1,0 +1,51 @@
+name: tmp-build-check
+# Temporary (MPL-085): proves the Gradle and script changes on a real runner;
+# removed before merge.
+on:
+  push:
+    branches: [claude/project-thread-clscm6]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.7
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: development build
+        run: |
+          tool/build-release.sh
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          "$tools/aapt2" dump badging "$apk" | grep -E "^package|application-label:"
+          "$tools/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -A1 -i "authorities"
+          "$tools/apksigner" verify --print-certs "$apk" | grep DN
+      - name: published build with a throwaway key
+        env:
+          TUNESHELL_KEYSTORE_PASSWORD: throwaway-pass
+          TUNESHELL_KEY_ALIAS: tuneshell
+          TUNESHELL_KEY_PASSWORD: throwaway-pass
+        run: |
+          export TUNESHELL_KEYSTORE_FILE="$RUNNER_TEMP/t.p12"
+          keytool -genkeypair -storetype PKCS12 -keystore "$TUNESHELL_KEYSTORE_FILE" -alias tuneshell \
+            -keyalg RSA -keysize 4096 -validity 10950 -dname "CN=TuneShell" \
+            -storepass throwaway-pass -keypass throwaway-pass
+          tool/build-release.sh --version 0.2.0
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          "$tools/aapt2" dump badging "$apk" | grep -E "^package|application-label:"
+          "$tools/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -A1 -i "authorities"
+          certs="$("$tools/apksigner" verify --print-certs "$apk")"; echo "$certs"
+          badging="$("$tools/aapt2" dump badging "$apk" | head -1)"
+          grep -q "name='net.trtl3.tuneshell' versionCode='200' versionName='0.2.0'" <<< "$badging"
+          ! grep -q "CN=Android Debug" <<< "$certs"
+          fp="$(keytool -list -v -keystore "$TUNESHELL_KEYSTORE_FILE" -storepass throwaway-pass -alias tuneshell | sed -n 's/.*SHA256: //p')"
+          grep -qi "certificate SHA-256 digest: ${fp//:/}" <<< "$certs" && echo "fingerprint check OK"
