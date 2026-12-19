@@ -7,7 +7,6 @@ import 'package:tuneshell/app/providers/gesture_providers.dart';
 import 'package:tuneshell/app/providers/listening_providers.dart';
 import 'package:tuneshell/app/providers/settings_providers.dart';
 import 'package:tuneshell/domain/library/services/removable_indexer.dart';
-import 'package:tuneshell/domain/settings/app_info.dart';
 import 'package:tuneshell/domain/settings/app_settings.dart';
 import 'package:tuneshell/features/library/folder_choice_page.dart';
 import 'package:tuneshell/features/library/library_controller.dart';
@@ -152,7 +151,7 @@ class SettingsPage extends ConsumerWidget {
                       title: l10n.settingsAbout(
                         buildIdentity(
                           l10n,
-                          appVersion,
+                          ref.watch(buildInfoProvider).shownVersion,
                           ref.watch(buildInfoProvider),
                         ),
                       ),

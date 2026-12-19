@@ -1,6 +1,6 @@
 # ADR-028 — Publication de l'APK dans les Releases GitHub : CI sur tag, clé de production, version tirée du tag
 
-**Statut :** Brouillon · **Date :** 2026-12-19 · **Ticket :** MPL-085 · **Décisions :** D1, D5, D14, D15, D26, D27, D30 · **Fiches :** FR-026, FR-034 · **Complète :** ADR-025
+**Statut :** Active (validée le 2026-12-19) · **Date :** 2026-12-19 · **Ticket :** MPL-085 · **Décisions :** D1, D5, D14, D15, D26, D27, D30 · **Fiches :** FR-026, FR-034 · **Complète :** ADR-025
 
 ## Contexte
 
@@ -44,8 +44,14 @@ Choix du propriétaire le 2026-12-19 (cartes de décision) : compilation et sign
 - Obtainium détecte la Release suivante et l'installe par-dessus sans perte de données.
 - Android Auto accepte l'application installée hors Play Store (D6).
 
-## À valider (PO)
+## Tranché le 2026-12-19 (PO)
 
-- **Builds de test et version publiée sur le même Pixel.** Recommandation : les builds locales de test prennent l'identifiant `net.trtl3.tuneshell.dev` (suffixe `.dev`, nom « TuneShell dev ») et s'installent à côté de la version publiée, toujours en release (D14). Autre choix : désinstaller la version publiée avant chaque test.
-- **Écart à FR-026.5 et FR-034.3 (`Active`)** : « la version affichée est celle du `pubspec.yaml` ». Proposition : celle du tag pour une build publiée, celle du `pubspec.yaml` sinon ; un test vérifie les deux cas.
-- **D5** : nouvelle rédaction proposée dans `docs/backlog.md` (Décisions).
+- **Builds de test et version publiée sur le même Pixel** : les builds sans clé de production prennent l'identifiant `net.trtl3.tuneshell.dev` (nom « TuneShell dev ») et s'installent à côté de la version publiée, toujours en release (D14). L'autorité du fournisseur de pochettes suit l'identifiant (`${applicationId}.artwork`), sinon les deux applications ne pourraient pas coexister.
+- **FR-026.5 et FR-034.3 révisées, FR-034.7 ajoutée** : version du tag pour une build publiée, du `pubspec.yaml` sinon ; un test vérifie chaque cas.
+- **D5 tranchée** avec la rédaction proposée.
+
+## Écarts d'implémentation (MPL-085)
+
+- La CI ne duplique pas les contrôles : `release.yml` appelle `code-ci.yml` (`workflow_call`).
+- Variables d'environnement lues par Gradle : `TUNESHELL_KEYSTORE_FILE`, `TUNESHELL_KEYSTORE_PASSWORD`, `TUNESHELL_KEY_ALIAS`, `TUNESHELL_KEY_PASSWORD` ; le workflow les remplit depuis les secrets `RELEASE_*`. Le script refuse une clé sans `--version` et une `--version` sans clé, pour que Gradle et l'application voient le même identifiant.
+- Le workflow vérifie l'APK avant de publier : identifiant, `versionCode`, `versionName`, pas de clé debug, et l'empreinte du certificat si la variable `RELEASE_CERT_SHA256` est définie.

@@ -6,6 +6,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # The release workflow runs the same checks before it builds (ADR-028).
+  workflow_call:
 
 permissions:
   contents: read

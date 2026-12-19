@@ -17,10 +17,11 @@ class AboutPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final info = ref.watch(buildInfoProvider);
     final identity = buildIdentity(
       AppLocalizations.of(context),
-      appVersion,
-      ref.watch(buildInfoProvider),
+      info.shownVersion,
+      info,
     );
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
