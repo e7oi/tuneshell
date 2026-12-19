@@ -1,5 +1,5 @@
 # Backlog — TuneShell
-Préfixe : MPL · Prochaine clé : MPL-083 · Dernière MAJ : 2026-11-14
+Préfixe : MPL · Prochaine clé : MPL-086 · Dernière MAJ : 2026-12-19
 
 > Importé le 2026-10-14 depuis `docs/sprints/sprint-2/SPRINT-2-START.md` v5 (§3 snapshot du backlog, §4 registre des décisions), copie fidèle du tableau, des détails de MPL-029 et du registre : aucun libellé reformulé, seuls les icônes de type et de priorité sont remplacées par du texte. Le snapshot de sprint reste figé ; ce fichier est désormais la référence vivante, écrite par Claude Code, relue et validée par le propriétaire. Format : `backlog-methodology.md` §13 (dépôt AI-tools). MPL-032 est absent du snapshot : sa clé reste réservée.
 > Statuts : À faire → En cours → À tester → Terminé (+ Bloqué). Un ticket n'est « Terminé » que sur l'ordre « validé » du propriétaire, après un test réel en build release sur le Pixel (D14), et après le merge de sa PR.
@@ -22,6 +22,7 @@ Ordre de travail proposé (réorganisation du 2026-11-01) : épiques, puis les t
 | MPL-038 | Récit | P1 | Réassociation d'un nouveau disque dont les chemins relatifs correspondent à ceux d'un disque absent (D23) et retrait d'un disque externe de la bibliothèque (demande du propriétaire du 2026-10-15 ; sort des playlists, favoris et statistiques du disque à trancher au cadrage). Repris de MPL-018 le 2026-10-15 | À faire | MPL-072 | — |
 | MPL-046 | Récit | P1 | Design lot 3 — Disques amovibles : écran 4 refait (4a–4e), repère de source modifiable, détection du branchement en direct, parcours dans un service au premier plan avec notification et « Arrêter » ; recoupe MPL-035 et MPL-038. À cadrer après MPL-016 | À faire | MPL-072 | MPL-045 |
 | MPL-020 | Épique | P0 | Épique « Qualité, CI et documentation » | En cours | — | — |
+| MPL-085 | Tâche technique | P1 | Publier l'APK signé dans les Releases GitHub à chaque tag `vX.Y.Z` (CI, clé de production, version tirée du tag) pour installer et mettre à jour les téléphones, par exemple avec Obtainium ; demande du propriétaire du 2026-12-19 ; ADR-028 en Brouillon | À faire | MPL-020 | — |
 | MPL-026 | Tâche technique | P1 | CI code Flutter : format, analyse, tests, vulnérabilités, licences, **liste blanche des permissions** du manifest, vérification de l'empreinte de libmpv 🔗 | À faire | MPL-020 | — |
 | MPL-027 | Tâche technique | P1 | Tests fonctionnels `integration_test` + procédure appareil réel 🔗 | À faire | MPL-020 | — |
 | MPL-028 | Tâche technique | P1 | Fraîcheur des docs (en-têtes, modèle de PR, étape `/endSprint`) | À faire | MPL-020 | — |
@@ -310,6 +311,67 @@ Revue QA : ⚠️ → corrigée (sous-agent, aucun bloquant ; la partie voiture 
 Description de PR : `feat(ui): link player names, add car folders (MPL-076, MPL-078)` ; liens du lecteur et dossiers de la voiture (code des deux dans la même PR) ; testé par les tests automatiques, « not tested » sur appareil ; limites : voir la dette ci-dessus.
 Décisions prises en route : lien d'artiste = artiste de l'album, sans lien si l'artiste de la piste est inconnu ; la demande vide la pile de l'onglet avant d'ouvrir le détail.
 À valider (PO) : aucun
+
+### MPL-085
+**Description.** Installer et mettre à jour TuneShell sur les téléphones directement depuis GitHub. Demande du propriétaire du 2026-12-19. Aujourd'hui la release est signée avec la clé debug (D5 ouverte), la version reste `0.1.0+1` et la CI ne compile pas d'APK.
+
+**Recommandation.** Un workflow sur tag `vX.Y.Z` vérifie, compile avec `tool/build-release.sh`, signe avec une clé de production gardée en secrets GitHub et publie l'APK dans une Release (ADR-028). Les téléphones suivent les Releases avec Obtainium : TuneShell reste sans réseau (D15, D26). Tranché par le propriétaire le 2026-12-19 : CI sur tag, version tirée du tag, désinstallation unique acceptée.
+
+**Inclus.**
+- `.github/workflows/release.yml` : tag sur `main` seulement, mêmes contrôles que `code-checks`, compilation, signature, `gh release create` avec l'APK et son empreinte SHA-256, actions épinglées par SHA.
+- `android/app/build.gradle.kts` : configuration de signature lue dans l'environnement, clé debug en repli.
+- `tool/build-release.sh` : version et numéro de build en paramètres, `BUILD_VERSION` ; `BuildInfo` lit la version (test d'abord).
+- `HOWTO.md` : créer la clé et la sauvegarder, renseigner les secrets et l'environnement `release`, publier une version, installer avec Obtainium, première installation après désinstallation.
+- FR-034 et FR-026 (as-built) selon les écarts validés ; ADR-028.
+
+**Exclusions.** Mise à jour dans l'application (MPL-070), Google Play et F-Droid (D5, D6), découpage par ABI, préversions, journal des modifications rédigé à la main, empreinte de libmpv et liste blanche des permissions (MPL-026), variante en ligne (D26).
+
+**Critères d'acceptation.**
+```gherkin
+# language: fr
+Fonctionnalité: Publication de l'APK dans les Releases GitHub
+
+  Scénario: Publication d'une version
+    Soit un commit de main au vert
+    Quand le propriétaire pousse le tag « v0.2.0 » sur ce commit
+    Alors une Release « v0.2.0 » contient « tuneshell-v0.2.0.apk » et son empreinte SHA-256
+    Et l'APK est signé avec la clé de production
+    Et son versionName est « 0.2.0 » et son versionCode 200
+
+  Scénario: Tag hors de main
+    Soit un commit absent de main
+    Quand un tag « v0.2.1 » est poussé sur ce commit
+    Alors le workflow échoue sans publier de Release
+
+  Scénario: Contrôles en échec
+    Soit un commit de main dont les tests échouent
+    Quand le tag est poussé
+    Alors aucune Release n'est publiée
+
+  Scénario: Tag mal formé
+    Quand un tag « v0.2 » ou « v0.2.0-beta » est poussé
+    Alors aucune Release n'est publiée
+
+  Scénario: Version affichée
+    Soit l'APK de la Release « v0.2.0 » installé
+    Quand j'ouvre la page À propos
+    Alors je lis « 0.2.0 » et le commit du tag, sans « modifié »
+
+  Scénario: Mise à jour sans perte
+    Soit la version « v0.2.0 » installée depuis la Release, avec des favoris
+    Quand j'installe la Release « v0.2.1 » par-dessus
+    Alors l'installation réussit et mes favoris sont conservés
+
+  Scénario: Build locale inchangée
+    Soit une build compilée par le script sans les secrets de signature
+    Alors elle est signée avec la clé debug et la compilation réussit
+```
+
+**Test appareil (Pixel, release).** Désinstaller TuneShell, installer l'APK de la première Release, lancer, lire, vérifier À propos ; ajouter le dépôt dans Obtainium ; publier une seconde Release et l'installer par Obtainium sans perte ; Android Auto en voiture (D6). HOWTO §29 à écrire à la livraison.
+
+**Fiches liées.** ADR-028 (Brouillon) ; écarts à FR-026.5 et FR-034.3 (Actives) listés en « À valider » de l'ADR. Voir aussi ADR-025, D5, D6, D14, D15, D26, MPL-026, MPL-070.
+
+**Préalable du propriétaire.** Créer la clé de production sur sa machine, en garder une sauvegarde hors ligne, et renseigner les quatre secrets de l'environnement `release` (procédure livrée dans `HOWTO.md`). Claude ne voit jamais la clé.
 
 ### MPL-082
 **Description.** Un même album apparaît plusieurs fois, chaque exemplaire avec une ou quelques chansons, « comme si les métadonnées avaient des différences invisibles » (demande du propriétaire du 2026-11-14). Exemples cités, vraisemblablement des bandes originales de films : douze albums (dont deux volumes de la même série, qui sont des titres réellement différents). Aucune donnée réelle dans le dépôt (D27).
@@ -2521,7 +2583,7 @@ Décisions prises en route : Flutter mis à jour de 3.47.6 à 3.47.7 sur le Mac 
 | D2 | Moteur audio : `media_kit` (libmpv/FFmpeg) est le **moteur unique** de l'application réelle, derrière une **interface indépendante du moteur** (`PlayerController`, MPL-017) qui permet de changer de moteur plus tard ; `just_audio` n'est pas repris dans l'application réelle, le prototype reste la référence. Motifs : un seul moteur à tester et à maintenir, WMA lisible (D16 : toujours non prioritaire), ReplayGain possible via mpv (MPL-019, D13), même moteur sur Windows et macOS. Conséquences acceptées : les WARN de MPL-010 (sans effet audible constaté) ; poids de l'APK non mesuré (risque à suivre). Tests SSD du 08/10/2026 : les deux moteurs lisent le SSD et réagissent de la même façon au retrait ; remplace la recommandation de `docs/sprints/sprint-1/RESULTS.md` §6 (snapshot Sprint 1) | Tranchée 09/10/2026 | |
 | D3 | Gestion d'état et base de données : Base locale : SQLite via **Drift** (requêtes typées, migrations de schéma versionnées, flux réactifs, exécution en isolate, recherche plein texte FTS5 possible). Gestion d'état : **Riverpod**. Motif de la base : le modèle D23 est relationnel (disques, pistes par disque + chemin relatif, playlists mêlant plusieurs disques) ; Isar (état de maintenance en 2026 non vérifié) et ObjectBox (plus de natif, relations moins naturelles) ne sont pas retenus. Reporté à l'implémentation : la version exacte de Riverpod et l'usage ou non de sa génération de code (en plus de celle de Drift) | Tranchée 09/10/2026 | |
 | D4 | Nom définitif de l'application : **TuneShell**, appliqué partout, identifiants compris (ADR-007, MPL-039) | Tranchée 2026-10-21 | Choix du propriétaire |
-| D5 | Canaux de distribution (la release est signée avec la clé debug : TODO avant toute distribution) | Ouverte | |
+| D5 | Canaux de distribution (la release est signée avec la clé debug : TODO avant toute distribution). **Proposition du 2026-12-19 (MPL-085, ADR-028), à valider :** APK signé avec une clé de production, compilé et publié par la CI dans les Releases GitHub à chaque tag `vX.Y.Z` ; mise à jour sur les téléphones par un outil tiers (Obtainium) ; Google Play et F-Droid non retenus pour l'instant | Ouverte | Demande du propriétaire du 2026-12-19 ; choix faits : CI sur tag, version tirée du tag, désinstallation unique |
 | D6 | Android Auto et Google Play | Ouverte | Android Auto hors Play Store : « Sources inconnues » à activer dans les réglages développeur d'Android Auto (à confirmer en voiture, MPL-060) |
 | D7 | Identifiant d'organisation `net.trtl3` | Tranchée | |
 | D8 | Flutter/Dart, codebase unique | Tranchée | |
