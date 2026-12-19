@@ -37,6 +37,10 @@ jobs:
             echo "::error::Tag '$TAG' is not vMAJOR.MINOR.PATCH (minor and patch under 100)."
             exit 1
           fi
+          if [ "${BASH_REMATCH[1]}" = "0.0.0" ]; then
+            echo "::error::v0.0.0 would give version code 0."
+            exit 1
+          fi
           echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
 
       - name: commit is on main
@@ -89,8 +93,8 @@ jobs:
             exit 1
           fi
           export TUNESHELL_KEYSTORE_FILE="$RUNNER_TEMP/release.p12"
-          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$TUNESHELL_KEYSTORE_FILE"
           trap 'rm -f "$TUNESHELL_KEYSTORE_FILE"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$TUNESHELL_KEYSTORE_FILE"
           tool/build-release.sh --version "$VERSION"
 
       - name: check the APK
@@ -114,12 +118,14 @@ jobs:
             echo "::error::The APK is signed with a debug key."
             exit 1
           fi
-          if [ -n "$EXPECTED_CERT_SHA256" ]; then
-            grep -qi "certificate SHA-256 digest: ${EXPECTED_CERT_SHA256//:/}" <<< "$certs" || {
-              echo "::error::The signing certificate is not RELEASE_CERT_SHA256."
-              exit 1
-            }
+          if [ -z "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::The release environment has no RELEASE_CERT_SHA256 variable (HOWTO.md §29)."
+            exit 1
           fi
+          grep -qi "certificate SHA-256 digest: ${EXPECTED_CERT_SHA256//:/}" <<< "$certs" || {
+            echo "::error::The signing certificate is not RELEASE_CERT_SHA256."
+            exit 1
+          }
 
       - name: publish the release
         env:

@@ -31,6 +31,10 @@ if [ -n "$version" ]; then
     echo "build-release.sh: version must be MAJOR.MINOR.PATCH, minor and patch under 100: '$version'." >&2
     exit 1
   fi
+  if [ "$version" = "0.0.0" ]; then
+    echo "build-release.sh: 0.0.0 would give version code 0." >&2
+    exit 1
+  fi
   if [ -z "${TUNESHELL_KEYSTORE_FILE:-}" ]; then
     echo "build-release.sh: a published build needs TUNESHELL_KEYSTORE_FILE (ADR-028)." >&2
     exit 1

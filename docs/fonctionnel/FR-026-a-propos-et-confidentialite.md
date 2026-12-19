@@ -30,3 +30,5 @@ Lien web ouvrable, « noter l'application », journal des modifications dans l'a
 ## As-built
 
 MPL-051, 2026-10-25, test appareil non fait (D14) : le Pixel était verrouillé ; seuls l'installation de la build release par-dessus la précédente et son démarrage sans plantage ont été constatés. `AboutPage` et `PrivacyPage` (`lib/features/settings/`), `appVersion` et `sourceCodeUrl` (`lib/domain/settings/app_info.dart`, placés dans le domaine : les fonctionnalités n'importent pas `app/` hors fournisseurs), `registerLicenses` (`lib/app/licenses.dart`) ajoute `LICENSE` et les deux fichiers OFL (déclarés dans `pubspec.yaml`) à la page des licences de Flutter. Tests : `test/domain/settings/app_info_test.dart` (version contre `pubspec.yaml`), `test/app/licenses_test.dart`, `settings_page_test.dart`.
+
+Complété par MPL-085 (2026-12-19, à tester sur le Pixel) : Réglages et À propos affichent `BuildInfo.shownVersion` (version du tag pour une build publiée, `appVersion` sinon, FR-034.7) ; test `app_info_test.dart` renommé « a local build shows the version of pubspec.yaml » ; tests de widget de la version publiée dans `settings_page_test.dart`.

@@ -120,7 +120,7 @@ Vérifier les permissions de l'APK (la build release ne doit pas déclarer `INTE
 $ANDROID_HOME/build-tools/36.0.0/aapt2 dump permissions build/app/outputs/flutter-apk/app-release.apk
 ```
 
-Cette build est une build de **développement** : signée avec la clé debug, identifiant `net.trtl3.tuneshell.dev`, nom « TuneShell dev ». Elle s'installe à côté de la version publiée sans la toucher (ADR-028) ; les données des deux applications sont séparées. La version publiée se fait par la CI (§29). Le keystore de production n'est **jamais** commité.
+Ne pas lancer `flutter build apk` à la main avec `TUNESHELL_KEYSTORE_FILE` défini : Gradle prendrait l'identifiant publié alors que l'application attend `.dev` (le script le refuse). Cette build est une build de **développement** : signée avec la clé debug, identifiant `net.trtl3.tuneshell.dev`, nom « TuneShell dev ». Elle s'installe à côté de la version publiée sans la toucher (ADR-028) ; les données des deux applications sont séparées. La version publiée se fait par la CI (§29). Le keystore de production n'est **jamais** commité.
 
 ---
 
@@ -592,7 +592,8 @@ La CI compile, signe et publie l'APK dans les Releases GitHub à chaque tag `vMA
    - `RELEASE_KEYSTORE_PASSWORD` et `RELEASE_KEY_PASSWORD` : le mot de passe ;
    - `RELEASE_KEY_ALIAS` : `tuneshell`.
 
-   Et la variable de l'environnement `RELEASE_CERT_SHA256` : l'empreinte de l'étape 3 (avec ou sans les deux-points). Le workflow refuse un APK signé par un autre certificat.
+   Et la variable de l'environnement `RELEASE_CERT_SHA256` : l'empreinte de l'étape 3 (avec ou sans les deux-points). Le workflow refuse de publier sans elle, ou si l'APK est signé par un autre certificat.
+5. Protéger les tags : Settings → Rules → Rulesets → New tag ruleset, cible `v*`, règles « Restrict creations », « Restrict updates » et « Restrict deletions », toi seul dans la liste de contournement.
 
 ### À chaque version
 
@@ -621,7 +622,7 @@ Consigner le résultat de chaque étape (testé / non testé).
 
 1. **Première installation :** désinstaller, installer la Release par Obtainium. Attendu : nom « TuneShell » ; À propos montre « 0.2.0 · commit du tag · date », sans « modifié ».
 2. **Lecture :** donner l'accès, indexer, lire une piste, notification et touches média.
-3. **Coexistence :** installer une build de développement (§7). Attendu : « TuneShell dev » à côté de « TuneShell », chacune avec ses données ; les pochettes s'affichent dans les deux (notification et voiture).
+3. **Coexistence :** installer une build de développement (§7). Attendu : « TuneShell dev » à côté de « TuneShell », chacune avec ses données ; les pochettes s'affichent dans les deux (notification et voiture), ainsi que les icônes des onglets Albums, Artistes et Pistes de la voiture dans la build de développement (adresse `android.resource://` avec l'identifiant `.dev`, non vérifiée).
 4. **Mise à jour :** ajouter un favori, publier la version suivante, la mettre à jour par Obtainium. Attendu : installation par-dessus, favori conservé, nouvelle version dans À propos.
 5. **Voiture :** Android Auto montre TuneShell installée hors Play Store (D6).
 

@@ -8,7 +8,7 @@ Savoir, depuis l'écran du téléphone, quelle build exacte est installée : deu
 
 ## Exigences
 
-1. **Identité affichée.** La page À propos et la ligne « TuneShell {version} » de Réglages (FR-026.1) montrent la version du `pubspec.yaml`, le **commit court** de la build (7 caractères) et, si l'arbre avait des modifications non commitées à la compilation, la mention « modifié ». Exemple : « 0.1.0 · a1b2c3d » ou « 0.1.0 · a1b2c3d · modifié ». La date de compilation (UTC, jour) suit : « 2026-11-14 ».
+1. **Identité affichée.** La page À propos et la ligne « TuneShell {version} » de Réglages (FR-026.1) montrent la version du `pubspec.yaml` (celle du tag pour une build publiée, exigence 7), le **commit court** de la build (7 caractères) et, si l'arbre avait des modifications non commitées à la compilation, la mention « modifié ». Exemple : « 0.1.0 · a1b2c3d » ou « 0.1.0 · a1b2c3d · modifié ». La date de compilation (UTC, jour) suit : « 2026-11-14 ».
 2. **Une build sans identité le dit.** Compilée sans les valeurs (par exemple `flutter run` ou `flutter test`), la build affiche « 0.1.0 · build locale » : jamais un faux commit, jamais une valeur vide.
 3. **Source unique, pas de saisie à la main.** Le commit, la mention « modifié » et la date sont calculés au moment de la compilation par un script du dépôt (voir ADR-025) ; personne ne les écrit dans un fichier suivi. Le test de `pubspec.yaml` (FR-026.5) reste pour une build locale ; une build publiée affiche la version de son tag (exigence 7). Révisé le 2026-12-19 (MPL-085).
 4. **Copiable.** L'identité complète est sélectionnable (comme l'adresse du code, FR-026.2) pour la coller dans un rapport de test.
