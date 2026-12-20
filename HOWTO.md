@@ -581,10 +581,10 @@ La CI compile, signe et publie l'APK dans les Releases GitHub à chaque tag `vMA
 
    Avec PKCS12, le mot de passe de la clé est celui du fichier.
 2. **Sauvegarder** `tuneshell-release.p12` et son mot de passe hors ligne (deux supports). Sans eux, aucune mise à jour n'est plus possible : il faudrait désinstaller l'application partout.
-3. Relever l'empreinte du certificat :
+3. Relever l'empreinte du certificat : taper le mot de passe demandé, puis lire la ligne `SHA256:` sous « Certificate fingerprints » (pas de `| grep` : il masque la demande de mot de passe) :
 
    ```bash
-   keytool -list -v -keystore tuneshell-release.p12 -alias tuneshell | grep SHA256
+   keytool -list -v -keystore tuneshell-release.p12 -alias tuneshell
    ```
 
 4. Sur GitHub : Settings → Environments → New environment `release`. Deployment branches and tags : « Selected branches and tags », règle de tag `v*`. Puis ajouter les secrets de l'environnement :
