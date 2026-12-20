@@ -12,7 +12,7 @@
          without it (FR-005, requirement 11). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="TuneShell"
+        android:label="${appLabel}"
         android:name=".TuneShellApplication"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -50,7 +50,7 @@
              process and cannot read the private folder (FR-029). -->
         <provider
             android:name=".ArtworkProvider"
-            android:authorities="net.trtl3.tuneshell.artwork"
+            android:authorities="${applicationId}.artwork"
             android:exported="true" />
         <receiver
             android:name="com.ryanheise.audioservice.MediaButtonReceiver"

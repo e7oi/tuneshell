@@ -120,7 +120,7 @@ Vérifier les permissions de l'APK (la build release ne doit pas déclarer `INTE
 $ANDROID_HOME/build-tools/36.0.0/aapt2 dump permissions build/app/outputs/flutter-apk/app-release.apk
 ```
 
-Note : la build release est actuellement signée avec la clé debug (TODO dans `android/app/build.gradle.kts`). Le keystore de production ne sera **jamais** commité.
+Ne pas lancer `flutter build apk` à la main avec `TUNESHELL_KEYSTORE_FILE` défini : Gradle prendrait l'identifiant publié alors que l'application attend `.dev` (le script le refuse). Cette build est une build de **développement** : signée avec la clé debug, identifiant `net.trtl3.tuneshell.dev`, nom « TuneShell dev ». Elle s'installe à côté de la version publiée sans la toucher (ADR-028) ; les données des deux applications sont séparées. La version publiée se fait par la CI (§29). Le keystore de production n'est **jamais** commité.
 
 ---
 
@@ -562,3 +562,67 @@ Build release (D14), stockage interne avec des bandes originales rangées un dos
 7. **Voiture :** Albums et Artistes montrent la bande originale une fois ; « Album en cours » existe, « Artiste en cours » est absent. Les dossiers mémorisés par la voiture avant la mise à jour reviennent à la racine (attendu, ADR-026).
 8. **Délai :** à 7 500 pistes, noter le délai d'affichage des onglets (cible : moins de deux secondes de calcul).
 9. **Recherche d'albums :** dans l'onglet Albums, ouvrir la recherche et taper le nom d'un interprète ou le titre d'une chanson d'une bande originale. Attendu : l'album apparaît ; taper « divers » ne ramène rien.
+
+## 29. Publier une version et l'installer sur les téléphones (MPL-085)
+
+La CI compile, signe et publie l'APK dans les Releases GitHub à chaque tag `vMAJEUR.MINEUR.CORRECTIF` posé sur un commit de `main` (ADR-028). Mineur et correctif restent sous 100 ; `v0.2.0` donne `versionName` 0.2.0 et `versionCode` 200.
+
+### Une seule fois : la clé de production
+
+À faire sur ta machine, jamais dans le dépôt ni dans une conversation.
+
+1. Créer la clé (Java 17 ou plus) ; choisir un mot de passe long et le garder dans un gestionnaire de mots de passe :
+
+   ```bash
+   keytool -genkeypair -v -storetype PKCS12 -keystore tuneshell-release.p12 \
+     -alias tuneshell -keyalg RSA -keysize 4096 -validity 10950 \
+     -dname "CN=TuneShell"
+   ```
+
+   Avec PKCS12, le mot de passe de la clé est celui du fichier.
+2. **Sauvegarder** `tuneshell-release.p12` et son mot de passe hors ligne (deux supports). Sans eux, aucune mise à jour n'est plus possible : il faudrait désinstaller l'application partout.
+3. Relever l'empreinte du certificat : taper le mot de passe demandé, puis lire la ligne `SHA256:` sous « Certificate fingerprints » (pas de `| grep` : il masque la demande de mot de passe) :
+
+   ```bash
+   keytool -list -v -keystore tuneshell-release.p12 -alias tuneshell
+   ```
+
+4. Sur GitHub : Settings → Environments → New environment `release`. Deployment branches and tags : « Selected branches and tags », règle de tag `v*`. Puis ajouter les secrets de l'environnement :
+   - `RELEASE_KEYSTORE_BASE64` : sortie de `base64 -w0 tuneshell-release.p12` (macOS : `base64 -i tuneshell-release.p12`) ;
+   - `RELEASE_KEYSTORE_PASSWORD` et `RELEASE_KEY_PASSWORD` : le mot de passe ;
+   - `RELEASE_KEY_ALIAS` : `tuneshell`.
+
+   Et la variable de l'environnement `RELEASE_CERT_SHA256` : l'empreinte de l'étape 3 (avec ou sans les deux-points). Le workflow refuse de publier sans elle, ou si l'APK est signé par un autre certificat.
+5. Protéger les tags : Settings → Rules → Rulesets → New tag ruleset, cible `v*`, règles « Restrict creations », « Restrict updates » et « Restrict deletions », toi seul dans la liste de contournement.
+
+### À chaque version
+
+1. Vérifier que `main` est au vert, puis poser et pousser le tag :
+
+   ```bash
+   git switch main && git pull
+   git tag -a v0.2.0 -m "TuneShell 0.2.0"
+   git push origin v0.2.0
+   ```
+
+2. Suivre le workflow `release` (onglet Actions) : tag, contrôles, puis compilation, vérification et publication. Un tag mal formé ou hors de `main`, ou un contrôle rouge : rien n'est publié ; supprimer le tag (`git push origin :refs/tags/v0.2.0`), corriger, recommencer.
+3. La Release `v0.2.0` contient `tuneshell-v0.2.0.apk` et `tuneshell-v0.2.0.apk.sha256`.
+
+### Installer et mettre à jour un téléphone
+
+1. **Première fois seulement** : désinstaller l'ancienne TuneShell (signée avec une clé debug). Réglages, favoris, historique, file et dossiers choisis sont perdus une fois ; la bibliothèque se réindexe.
+2. Installer [Obtainium](https://f-droid.org/packages/dev.imranr.obtainium.fdroid/), « Ajouter une application », coller `https://github.com/e7oi/tuneshell`, valider. Obtainium télécharge l'APK de la dernière Release ; Android demande d'autoriser l'installation depuis Obtainium.
+3. Ensuite, Obtainium signale chaque nouvelle Release et l'installe d'un toucher, par-dessus, sans perte de données.
+
+Sans Obtainium : ouvrir la page Releases du dépôt dans le navigateur du téléphone et installer l'APK à la main.
+
+### Test (D14)
+
+Consigner le résultat de chaque étape (testé / non testé).
+
+1. **Première installation :** désinstaller, installer la Release par Obtainium. Attendu : nom « TuneShell » ; À propos montre « 0.2.0 · commit du tag · date », sans « modifié ».
+2. **Lecture :** donner l'accès, indexer, lire une piste, notification et touches média.
+3. **Coexistence :** installer une build de développement (§7). Attendu : « TuneShell dev » à côté de « TuneShell », chacune avec ses données ; les pochettes s'affichent dans les deux (notification et voiture), ainsi que les icônes des onglets Albums, Artistes et Pistes de la voiture dans la build de développement (adresse `android.resource://` avec l'identifiant `.dev`, non vérifiée).
+4. **Mise à jour :** ajouter un favori, publier la version suivante, la mettre à jour par Obtainium. Attendu : installation par-dessus, favori conservé, nouvelle version dans À propos.
+5. **Voiture :** Android Auto montre TuneShell installée hors Play Store (D6).
+

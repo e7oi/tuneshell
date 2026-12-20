@@ -34,4 +34,18 @@ void main() {
       '0.1.0 · local build',
     );
   });
+
+  /// @verifies FR-034.7
+  test('a published build shows the version of its tag', () {
+    final info = BuildInfo.parse(
+      commit: 'a1b2c3d',
+      date: '2026-12-19',
+      version: '0.2.0',
+    );
+
+    expect(
+      buildIdentity(l10n, info.shownVersion, info),
+      '0.2.0 · a1b2c3d · 2026-12-19',
+    );
+  });
 }

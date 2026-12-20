@@ -1,6 +1,6 @@
 # ADR-028 — Publication de l'APK dans les Releases GitHub : CI sur tag, clé de production, version tirée du tag
 
-**Statut :** Brouillon · **Date :** 2026-12-19 · **Ticket :** MPL-085 · **Décisions :** D1, D5, D14, D15, D26, D27, D30 · **Fiches :** FR-026, FR-034 · **Complète :** ADR-025
+**Statut :** Active (validée le 2026-12-19) · **Date :** 2026-12-19 · **Ticket :** MPL-085 · **Décisions :** D1, D5, D14, D15, D26, D27, D30 · **Fiches :** FR-026, FR-034 · **Complète :** ADR-025
 
 ## Contexte
 
@@ -25,10 +25,10 @@ Choix du propriétaire le 2026-12-19 (cartes de décision) : compilation et sign
 ## Conséquences
 
 - Désinstallation unique sur chaque téléphone au passage à la clé de production : réglages, favoris, historique, file et dossiers choisis perdus une fois (accepté le 2026-12-19).
-- Une build locale (clé debug) ne s'installe plus par-dessus la version publiée, et inversement : voir « À valider ».
+- Une build locale (clé debug) ne pourrait pas s'installer par-dessus la version publiée : elle prend l'identifiant `.dev` (voir « Tranché le 2026-12-19 »).
 - L'APK publié est public (dépôt public) ; il ne contient aucune donnée privée (D27).
 - libmpv est encore téléchargé à la compilation sans contrôle d'empreinte (MPL-026) : l'APK publié hérite de ce risque jusqu'à MPL-026.
-- La version du `pubspec.yaml` n'est plus la source des builds publiées : écart à FR-026.5 et FR-034.3 (« À valider »).
+- La version du `pubspec.yaml` n'est plus la source des builds publiées : FR-026.5 et FR-034.3 révisées, FR-034.7 ajoutée.
 
 ## Alternatives examinées
 
@@ -44,8 +44,16 @@ Choix du propriétaire le 2026-12-19 (cartes de décision) : compilation et sign
 - Obtainium détecte la Release suivante et l'installe par-dessus sans perte de données.
 - Android Auto accepte l'application installée hors Play Store (D6).
 
-## À valider (PO)
+## Tranché le 2026-12-19 (PO)
 
-- **Builds de test et version publiée sur le même Pixel.** Recommandation : les builds locales de test prennent l'identifiant `net.trtl3.tuneshell.dev` (suffixe `.dev`, nom « TuneShell dev ») et s'installent à côté de la version publiée, toujours en release (D14). Autre choix : désinstaller la version publiée avant chaque test.
-- **Écart à FR-026.5 et FR-034.3 (`Active`)** : « la version affichée est celle du `pubspec.yaml` ». Proposition : celle du tag pour une build publiée, celle du `pubspec.yaml` sinon ; un test vérifie les deux cas.
-- **D5** : nouvelle rédaction proposée dans `docs/backlog.md` (Décisions).
+- **Builds de test et version publiée sur le même Pixel** : les builds sans clé de production prennent l'identifiant `net.trtl3.tuneshell.dev` (nom « TuneShell dev ») et s'installent à côté de la version publiée, toujours en release (D14). L'autorité du fournisseur de pochettes suit l'identifiant (`${applicationId}.artwork`), sinon les deux applications ne pourraient pas coexister.
+- **FR-026.5 et FR-034.3 révisées, FR-034.7 ajoutée** : version du tag pour une build publiée, du `pubspec.yaml` sinon ; un test vérifie chaque cas.
+- **D5 tranchée** avec la rédaction proposée.
+
+## Écarts d'implémentation (MPL-085)
+
+- La CI ne duplique pas les contrôles : `release.yml` appelle `code-ci.yml` (`workflow_call`).
+- Variables d'environnement lues par Gradle : `TUNESHELL_KEYSTORE_FILE`, `TUNESHELL_KEYSTORE_PASSWORD`, `TUNESHELL_KEY_ALIAS`, `TUNESHELL_KEY_PASSWORD` ; le workflow les remplit depuis les secrets `RELEASE_*`. Le script refuse une clé sans `--version` et une `--version` sans clé, pour que Gradle et l'application voient le même identifiant.
+- Le workflow vérifie l'APK avant de publier : identifiant, `versionCode`, `versionName`, pas de clé debug, empreinte du certificat égale à la variable `RELEASE_CERT_SHA256` (obligatoire). `v0.0.0` est refusé (`versionCode` 0).
+- Les tags `v*` sont protégés par une règle GitHub que le propriétaire crée (HOWTO §29, étape 5).
+- Risque : avec l'identifiant `.dev`, l'adresse `android.resource://net.trtl3.tuneshell.dev/drawable/…` des icônes d'onglets de la voiture n'est pas vérifiée (paquet des ressources = `namespace`).

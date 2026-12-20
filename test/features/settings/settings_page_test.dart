@@ -457,6 +457,27 @@ void main() {
     expect(find.byType(SelectableText), findsWidgets);
   });
 
+  /// @verifies FR-034.7
+  /// @verifies FR-026.5
+  testWidgets('a published build shows the version of its tag', (tester) async {
+    const identity = 'TuneShell 0.2.0 · a1b2c3d · 2026-12-19';
+    await pump(
+      tester,
+      build: BuildInfo.parse(
+        commit: 'a1b2c3d',
+        date: '2026-12-19',
+        version: '0.2.0',
+      ),
+    );
+    await scrollTo(tester, identity);
+
+    await tester.tap(find.text(identity));
+    await tester.pumpAndSettle();
+
+    expect(find.text(identity), findsOneWidget);
+    expect(find.textContaining('0.1.0'), findsNothing);
+  });
+
   /// @verifies FR-026.1
   /// @verifies FR-026.2
   testWidgets('the about page', (tester) async {

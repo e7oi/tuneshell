@@ -1,0 +1,143 @@
+name: release
+
+# Publishes the signed APK in a GitHub release for each tag vMAJOR.MINOR.PATCH
+# pushed on a commit of main (MPL-085, ADR-028). Phones follow the releases,
+# for example with Obtainium; the app itself has no network (D15).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: version from the tag
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          # Same form as tool/build-release.sh and BuildInfo.parse.
+          if ! [[ "$TAG" =~ ^v((0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?))$ ]]; then
+            echo "::error::Tag '$TAG' is not vMAJOR.MINOR.PATCH (minor and patch under 100)."
+            exit 1
+          fi
+          if [ "${BASH_REMATCH[1]}" = "0.0.0" ]; then
+            echo "::error::v0.0.0 would give version code 0."
+            exit 1
+          fi
+          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+
+      - name: commit is on main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The tagged commit is not on main."
+            exit 1
+          fi
+
+  checks:
+    needs: tag
+    uses: ./.github/workflows/code-ci.yml
+
+  publish:
+    name: publish
+    needs: [tag, checks]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Holds the signing secrets; restricted to v* tags in the repository
+    # settings (HOWTO.md §29).
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          # Same version as environment.flutter in pubspec.yaml.
+          flutter-version: 3.47.7
+          channel: stable
+          cache: true
+
+      - name: pub get
+        run: flutter pub get --enforce-lockfile
+
+      - name: build and sign
+        env:
+          VERSION: ${{ needs.tag.outputs.version }}
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          TUNESHELL_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          TUNESHELL_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          TUNESHELL_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::The release environment has no RELEASE_KEYSTORE_BASE64 secret (HOWTO.md §29)."
+            exit 1
+          fi
+          export TUNESHELL_KEYSTORE_FILE="$RUNNER_TEMP/release.p12"
+          trap 'rm -f "$TUNESHELL_KEYSTORE_FILE"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$TUNESHELL_KEYSTORE_FILE"
+          tool/build-release.sh --version "$VERSION"
+
+      - name: check the APK
+        env:
+          VERSION: ${{ needs.tag.outputs.version }}
+          EXPECTED_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
+        run: |
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          badging="$("$tools/aapt2" dump badging "$apk" | head -1)"
+          echo "$badging"
+          IFS=. read -r major minor patch <<< "$VERSION"
+          code=$(( major * 10000 + minor * 100 + patch ))
+          grep -q "name='net.trtl3.tuneshell' versionCode='$code' versionName='$VERSION'" <<< "$badging" || {
+            echo "::error::Unexpected application id or version in the APK."
+            exit 1
+          }
+          certs="$("$tools/apksigner" verify --print-certs "$apk")"
+          echo "$certs"
+          if grep -q "CN=Android Debug" <<< "$certs"; then
+            echo "::error::The APK is signed with a debug key."
+            exit 1
+          fi
+          if [ -z "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::The release environment has no RELEASE_CERT_SHA256 variable (HOWTO.md §29)."
+            exit 1
+          fi
+          grep -qi "certificate SHA-256 digest: ${EXPECTED_CERT_SHA256//:/}" <<< "$certs" || {
+            echo "::error::The signing certificate is not RELEASE_CERT_SHA256."
+            exit 1
+          }
+
+      - name: publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.tag.outputs.version }}
+        run: |
+          apk="tuneshell-v${VERSION}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+          gh release create "$TAG" "$apk" "$apk.sha256" \
+            --verify-tag \
+            --title "TuneShell ${VERSION}" \
+            --generate-notes \
+            --notes "TuneShell is free software under GPL-3.0-or-later; the source of this build is the tag ${TAG}. libmpv and FFmpeg, built into the APK by media_kit, are under LGPL v3."

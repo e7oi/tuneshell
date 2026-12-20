@@ -8,13 +8,19 @@ import 'package:tuneshell/app/providers/player_providers.dart';
 import 'package:tuneshell/app/providers/settings_providers.dart';
 import 'package:tuneshell/app/providers/tag_providers.dart';
 import 'package:tuneshell/domain/playback/services/interruption_policy.dart';
+import 'package:tuneshell/domain/settings/app_info.dart';
 import 'package:tuneshell/features/player/player_session.dart';
 import 'package:tuneshell/l10n/generated/app_localizations.dart';
 import 'package:tuneshell/platform/audio_session_interruptions.dart';
 import 'package:tuneshell/platform/media_session/player_audio_handler.dart';
 
-/// The authority of the Kotlin `ArtworkProvider`.
-const artworkAuthority = 'net.trtl3.tuneshell.artwork';
+/// The application id of this build: the published and the development
+/// builds install side by side (ADR-028).
+final String _packageName = BuildInfo.compiled.packageName;
+
+/// The authority of the Kotlin `ArtworkProvider`, `${applicationId}.artwork`
+/// in the manifest.
+final String artworkAuthority = '$_packageName.artwork';
 
 /// Hands the player controller of [container] to Android: audio focus
 /// (BR-005) and the media session with its notification (FR-005). Runs once
@@ -50,7 +56,7 @@ Future<void> startSystemPlayback(ProviderContainer container) async {
           : Uri.parse('content://$artworkAuthority/$artwork.jpg'),
       moreLabel: l10n.carMore,
       tabIcon: (kind) => Uri.parse(
-        'android.resource://net.trtl3.tuneshell/drawable/ic_tab_${switch (kind) {
+        'android.resource://$_packageName/drawable/ic_tab_${switch (kind) {
           BrowseKind.album => 'albums',
           BrowseKind.artist => 'artists',
           BrowseKind.track => 'tracks',
