@@ -146,6 +146,7 @@ Tout ticket non trivial commence par `/cadrer` (`.claude/commands/cadrer.md`), e
 - Livrer « À tester » = branche poussée, vérification au vert, description de PR (quoi, pourquoi, comment testé, limites connues) écrite dans le bloc Livraison, et PR ouverte par Claude. Le propriétaire teste sur le Pixel et fusionne.
 - Sur « validé » : attendre le merge en squash du propriétaire, puis `git switch main && git pull`, supprimer la branche locale et distante, et clore le ticket (Terminé, déplacé dans Terminés). `main` est protégée, donc le commit de clôture (`docs(backlog): close ticket after owner validation (MPL-NNN)`) va sur la branche du ticket suivant, ou sur une courte branche `docs/close-mpl-NNN` si le propriétaire le veut tout de suite.
 - Les changements de documentation sans ticket vont sur une branche `docs/<slug>`, eux aussi par PR.
+- Publier une version : un tag `vX.Y.Z` lance la publication d'une Release signée (ADR-028, `HOWTO.md` §29). Ne proposer ni créer le tag qu'après la confirmation que la fusion vers `main` est faite : relire l'état de la PR (`gh api repos/e7oi/tuneshell/pulls/<n> --jq .merged`) et `git fetch origin main`, jamais sur une branche ni avant la fusion. Le tag vise `origin/main`, pas le `main` local, et le commit attendu est nommé dans la commande. Seul le propriétaire peut pousser un tag (règle de tags `v*`) : donner les commandes exactes, puis suivre le run et rapporter. Ne pas contourner la règle par l'API.
 
 ### Définition de « terminé »
 

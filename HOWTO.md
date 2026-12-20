@@ -597,13 +597,16 @@ La CI compile, signe et publie l'APK dans les Releases GitHub à chaque tag `vMA
 
 ### À chaque version
 
-1. Vérifier que `main` est au vert, puis poser et pousser le tag :
+1. Attendre que la PR de la version soit fusionnée dans `main` et que sa CI soit verte (Claude ne propose le tag qu'à ce moment-là), puis taguer `origin/main` et non le `main` local, qui peut être en retard :
 
    ```bash
-   git switch main && git pull
-   git tag -a v0.2.0 -m "TuneShell 0.2.0"
+   git fetch origin
+   git log --oneline -1 origin/main
+   git tag -a v0.2.0 -m "TuneShell 0.2.0" origin/main
    git push origin v0.2.0
    ```
+
+   La deuxième commande doit afficher le commit de la fusion attendu. Un tag posé sur un commit sans `release.yml` ne déclenche rien.
 
 2. Suivre le workflow `release` (onglet Actions) : tag, contrôles, puis compilation, vérification et publication. Un tag mal formé ou hors de `main`, ou un contrôle rouge : rien n'est publié ; supprimer le tag (`git push origin :refs/tags/v0.2.0`), corriger, recommencer.
 3. La Release `v0.2.0` contient `tuneshell-v0.2.0.apk` et `tuneshell-v0.2.0.apk.sha256`.
