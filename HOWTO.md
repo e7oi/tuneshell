@@ -627,5 +627,5 @@ Consigner le résultat de chaque étape (testé / non testé).
 2. **Lecture :** donner l'accès, indexer, lire une piste, notification et touches média.
 3. **Coexistence :** installer une build de développement (§7). Attendu : « TuneShell dev » à côté de « TuneShell », chacune avec ses données ; les pochettes s'affichent dans les deux (notification et voiture), ainsi que les icônes des onglets Albums, Artistes et Pistes de la voiture dans la build de développement (adresse `android.resource://` avec l'identifiant `.dev`, non vérifiée).
 4. **Mise à jour :** ajouter un favori, publier la version suivante, la mettre à jour par Obtainium. Attendu : installation par-dessus, favori conservé, nouvelle version dans À propos.
-5. **Voiture :** Android Auto montre TuneShell installée hors Play Store (D6).
+5. **Voiture :** Android Auto montre TuneShell installée hors Play Store (D6). Si elle n'apparaît pas, activer « Sources inconnues » dans les paramètres pour développeurs d'Android Auto (§23), puis redémarrer Android Auto. Constaté le 2026-12-21 avec la v0.2.0 installée par Obtainium : le réglage était nécessaire, l'appli est ensuite visible et fonctionne.
 
